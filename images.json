@@ -14,19 +14,19 @@
     {
       "version": "3.15.2",
       "series": "3.15",
-      "image": "docker.io/pcm0/python:3.15.2-tumbleweed@sha256:92c9aa71f32e6b8963df984dda4230c5a8d932fe5e698bb5150ab08572290d27",
+      "image": "docker.io/pcm0/python:3.15.2-tumbleweed@sha256:2bc8e1f77caf4737543905dbba10421c87360441a67bdce098421ae0538fc620",
       "default": true
     },
     {
       "version": "3.14.10",
       "series": "3.14",
-      "image": "docker.io/pcm0/python:3.14.10-tumbleweed@sha256:e02defbd29d37563c180cf5e3ad4941f4158dc490bdc67b1b4720c33dc0cad3d",
+      "image": "docker.io/pcm0/python:3.14.10-tumbleweed@sha256:33e01b841a6c9bb3a528888b1b84b3e581f0c1871bd67792bd412d288babba3b",
       "default": false
     },
     {
       "version": "3.13.18",
       "series": "3.13",
-      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:dcf8a3c082a237905240903e3a0ec28d28f328bce9efa97abe9333866a1d1c75",
+      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:ca367f201549dc17ce393ab8a54f6cea4359bb421a70b3eab97f714041033aaf",
       "default": false
     }
   ],
