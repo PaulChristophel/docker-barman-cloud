@@ -26,7 +26,7 @@
     {
       "version": "3.13.18",
       "series": "3.13",
-      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:8ba6ed37653c57566c3633031ac2253dc7c216938980194dd084e3f94dfa670c",
+      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:287dc5f64d66005587de2ab5f37bd50ed05a849bcaec172b641bd1239410aa66",
       "default": false
     }
   ],
