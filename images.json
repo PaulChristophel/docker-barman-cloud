@@ -26,15 +26,15 @@
     {
       "version": "3.13.18",
       "series": "3.13",
-      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:287dc5f64d66005587de2ab5f37bd50ed05a849bcaec172b641bd1239410aa66",
+      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:c97ed2856ee6241fe0d8d1c1723ba2cb166029231064970aa746e6d655f624e1",
       "default": false
     }
   ],
   "distributions": {
     "tumbleweed": {
       "name": "tumbleweed",
-      "version": "20261207",
-      "base": "docker.io/opensuse/tumbleweed:latest@sha256:5f17437a9fade81a4a216cacf1996430daf83d62ea1bd55ed290bac0f5dff7ac"
+      "version": "20261209",
+      "base": "docker.io/opensuse/tumbleweed:latest@sha256:f4337be3a37b042178fa63ac5355959194b1094e616fcd52b7f2211556238b70"
     }
   },
   "variants": [
