@@ -36,7 +36,8 @@ jobs:
           commit-message: "chore: refresh base-image pins"
           title: "chore: refresh base-image pins"
           body: |
-            Updates configured runtime and builder base-image digest pins in
+            Moves each Python entry to the newest patch release of its series
+            and updates runtime, builder and Python image digest pins in
             images.json. Plugin versions, source commits, and checksums remain
             unchanged. Tumbleweed records the UTC date when its base pin changes.
           delete-branch: true

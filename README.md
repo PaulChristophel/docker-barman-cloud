@@ -62,7 +62,8 @@ first and wait for the image to publish.
 
 ## Updating
 
-- **Base images:** `update-images.yml` runs daily, refreshes the Tumbleweed and
+- **Base images:** `update-images.yml` runs daily, moves each `pcm0/python`
+  entry to the newest patch release of its series, refreshes the Tumbleweed and
   `pcm0/python` digests, and auto-merges a PR.
 - **Plugin release:** edit `images.json`:
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Refresh base-image and Python-image digest pins in images.json."""
+"""Refresh base-image and Python-image pins in images.json.
+
+Python entries move to the newest published patch release of their series;
+every image reference is then re-pinned to its tag's current digest.
+"""
 
 import argparse
 import json
@@ -9,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 USER_AGENT = "docker-barman-cloud-images-updater/1.0"
@@ -144,6 +149,118 @@ def bearer_token(challenge: str) -> str:
     return token
 
 
+def registry_get(
+    url: str, headers: dict[str, str] | None = None
+) -> tuple[str, dict[str, str]]:
+    """Fetch a registry endpoint, answering a bearer-auth challenge if issued.
+
+    Args:
+        url: Registry API URL to retrieve.
+        headers: Optional HTTP headers to include in the request.
+
+    Returns:
+        The decoded response body and lowercase response headers.
+
+    Raises:
+        RuntimeError: If the endpoint cannot be retrieved or authenticated.
+    """
+    headers = headers or {}
+    try:
+        return fetch_response(url, headers)
+    except RuntimeError as error:
+        if not isinstance(error.__cause__, HTTPError) or error.__cause__.code != 401:
+            raise
+        challenge = error.__cause__.headers.get("WWW-Authenticate", "")
+        return fetch_response(
+            url, {**headers, "Authorization": f"Bearer {bearer_token(challenge)}"}
+        )
+
+
+def list_tags(reference: str) -> list[str]:
+    """List every tag of the repository a reference points at.
+
+    Args:
+        reference: Digest-pinned OCI reference whose repository is listed.
+
+    Returns:
+        All tags the registry reports, following pagination.
+
+    Raises:
+        RuntimeError: If the registry response is unavailable or malformed.
+    """
+    registry, repository, _ = parse_image_reference(reference)
+    base = f"https://{registry}"
+    url = f"{base}/v2/{repository}/tags/list?n=1000"
+    tags: list[str] = []
+    while url:
+        body, headers = registry_get(url)
+        try:
+            tags.extend(json.loads(body).get("tags") or [])
+        except (ValueError, AttributeError) as error:
+            raise RuntimeError(f"Malformed tag list from {url}") from error
+        match = re.search(r'<([^>]+)>;\s*rel="next"', headers.get("link", ""))
+        url = urljoin(base, match.group(1)) if match else ""
+    return tags
+
+
+def newest_python_patch(python: dict[str, Any], tags: list[str]) -> str | None:
+    """Pick the newest published patch tag in a Python entry's series.
+
+    Args:
+        python: One ``python`` entry from ``images.json``.
+        tags: Every tag of the entry's image repository.
+
+    Returns:
+        The newer patch version, or ``None`` when the entry is current.
+
+    Raises:
+        RuntimeError: If the entry's image tag does not follow ``<version>-<os>``.
+    """
+    _, _, tag = parse_image_reference(python["image"])
+    prefix = f"{python['version']}-"
+    if not tag.startswith(prefix):
+        raise RuntimeError(f"Python image tag {tag} does not match {python['version']}")
+    suffix = tag[len(prefix):]
+    pattern = re.compile(rf"{re.escape(python['series'])}\.(\d+)-{re.escape(suffix)}")
+    current = int(python["version"].rsplit(".", 1)[1])
+    patches = [int(m.group(1)) for t in tags if (m := pattern.fullmatch(t))]
+    newest = max(patches, default=current)
+    return f"{python['series']}.{newest}" if newest > current else None
+
+
+def bump_python_versions(config: dict[str, Any]) -> list[str]:
+    """Move each Python entry to the newest patch release of its series.
+
+    The new tag is written with its old digest; ``update_base_images`` then
+    resolves the digest for the new tag.
+
+    Args:
+        config: Parsed images configuration, modified in place.
+
+    Returns:
+        Descriptions of changed versions.
+
+    Raises:
+        RuntimeError: If a repository's tags cannot be listed.
+    """
+    changes = []
+    tag_cache: dict[str, list[str]] = {}
+    for python in config.get("python", []):
+        if "series" not in python:
+            continue
+        repository = python["image"].partition("@")[0].rsplit(":", 1)[0]
+        if repository not in tag_cache:
+            tag_cache[repository] = list_tags(python["image"])
+        newer = newest_python_patch(python, tag_cache[repository])
+        if not newer:
+            continue
+        old = python["version"]
+        python["image"] = python["image"].replace(f":{old}-", f":{newer}-", 1)
+        python["version"] = newer
+        changes.append(f"python {python['series']}: {old} -> {newer}")
+    return changes
+
+
 def current_base_digest(reference: str) -> str:
     """Resolve an OCI tag to the registry's current manifest SHA-256 digest.
 
@@ -158,16 +275,7 @@ def current_base_digest(reference: str) -> str:
     """
     registry, repository, tag = parse_image_reference(reference)
     url = f"https://{registry}/v2/{repository}/manifests/{tag}"
-    headers = {"Accept": MANIFEST_ACCEPT}
-    try:
-        _, response_headers = fetch_response(url, headers)
-    except RuntimeError as error:
-        if not isinstance(error.__cause__, HTTPError) or error.__cause__.code != 401:
-            raise
-        challenge = error.__cause__.headers.get("WWW-Authenticate", "")
-        _, response_headers = fetch_response(
-            url, {**headers, "Authorization": f"Bearer {bearer_token(challenge)}"}
-        )
+    _, response_headers = registry_get(url, {"Accept": MANIFEST_ACCEPT})
     digest = response_headers.get("docker-content-digest", "")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
         raise RuntimeError(
@@ -226,7 +334,7 @@ def main() -> int:
     """
     args = parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    changes = update_base_images(config)
+    changes = bump_python_versions(config) + update_base_images(config)
     if not changes:
         print("Base-image pins are already current.")
         return 0

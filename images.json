@@ -12,15 +12,15 @@
   ],
   "python": [
     {
-      "version": "3.15.2",
+      "version": "3.15.3",
       "series": "3.15",
-      "image": "docker.io/pcm0/python:3.15.2-tumbleweed@sha256:a75ec976ea86fa85f0d5ac7c09726170ffeaa334e8bcde84b0eb055dc991bafd",
+      "image": "docker.io/pcm0/python:3.15.3-tumbleweed@sha256:3d2b7465c23e2bb7b74cea06f84261d959d28041897ccafe8678c02d05dd854e",
       "default": true
     },
     {
-      "version": "3.14.10",
+      "version": "3.14.11",
       "series": "3.14",
-      "image": "docker.io/pcm0/python:3.14.10-tumbleweed@sha256:fa6fbb0f7b8ca750c0d65684772271a5acfabcad2d03d8fbf0441ab4631e3ed7",
+      "image": "docker.io/pcm0/python:3.14.11-tumbleweed@sha256:f8043f3ec39b357c21470ae8db259d2c5e0c736ec222417b9abd950da155dc8e",
       "default": false
     },
     {
