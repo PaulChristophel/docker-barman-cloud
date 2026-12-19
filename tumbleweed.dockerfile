@@ -135,10 +135,10 @@ RUN mkdir -p /mnt/rootfs \
       libpq5 libcrc32c1 tar \
  && zypper --installroot /mnt/rootfs --non-interactive clean --all \
  && rm -rf /mnt/rootfs/var/cache/zypp /mnt/rootfs/var/log/* \
- && grep -q '^postgres:' /mnt/rootfs/etc/group \
-      || echo 'postgres:x:26:' >> /mnt/rootfs/etc/group \
- && grep -q '^postgres:' /mnt/rootfs/etc/passwd \
-      || echo 'postgres:x:26:26:PostgreSQL:/var/lib/postgresql:/usr/sbin/nologin' >> /mnt/rootfs/etc/passwd
+ && { grep -q '^postgres:' /mnt/rootfs/etc/group \
+      || echo 'postgres:x:26:' >> /mnt/rootfs/etc/group; } \
+ && { grep -q '^postgres:' /mnt/rootfs/etc/passwd \
+      || echo 'postgres:x:26:26:PostgreSQL:/var/lib/postgresql:/usr/sbin/nologin' >> /mnt/rootfs/etc/passwd; }
 # CPython from pcm0/python, minus pip, ensurepip, the test suite and GUI bits.
 COPY --from=python-builder /usr/local/ /mnt/rootfs/usr/local/
 RUN cd /mnt/rootfs/usr/local \
