@@ -14,27 +14,27 @@
     {
       "version": "3.15.3",
       "series": "3.15",
-      "image": "docker.io/pcm0/python:3.15.3-tumbleweed@sha256:46ca9749334c17b085d79aed650d53f92b36a6217e8de272e90d45071db3ef36",
+      "image": "docker.io/pcm0/python:3.15.3-tumbleweed@sha256:7f8aeaec585cc7b34637587ec5127955d7143f7b3e7fbdc4cd3783a8cacf5a0f",
       "default": true
     },
     {
       "version": "3.14.11",
       "series": "3.14",
-      "image": "docker.io/pcm0/python:3.14.11-tumbleweed@sha256:23d519fd39bd41faaf101d81e5ebeeeae097d24eae7cd33a24fce61513fb96eb",
+      "image": "docker.io/pcm0/python:3.14.11-tumbleweed@sha256:7d88ce806ce63911be0b8d3fb26be16b5254c6ba2a30c3de69a22401a53591d9",
       "default": false
     },
     {
       "version": "3.13.18",
       "series": "3.13",
-      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:6bbb757b3b2ba8ad48ff03f99dd3f17dc855cb75893d004b5a5b982cad97df36",
+      "image": "docker.io/pcm0/python:3.13.18-tumbleweed@sha256:42ce8f00c0b5e1ece742fa9790504b57d0d2700670395324be136dee7989cfee",
       "default": false
     }
   ],
   "distributions": {
     "tumbleweed": {
       "name": "tumbleweed",
-      "version": "20261230",
-      "base": "docker.io/opensuse/tumbleweed:latest@sha256:3bb1bff7332c93670a93dba5a8a39ca36503e38287ffa050039cb614294e3884"
+      "version": "20261231",
+      "base": "docker.io/opensuse/tumbleweed:latest@sha256:a86602117460daa69505b8b9f5ceb6c77c2b0f4a5b8b4cf040c476af457bff03"
     }
   },
   "variants": [
